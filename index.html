@@ -169,6 +169,7 @@
   .opt { text-align: left; font-size: 18px; padding: 15px 18px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--well); color: var(--ink); display: flex; justify-content: space-between; gap: 12px; align-items: center; transition: transform 0.1s, border-color 0.1s; }
   .opt:hover:not(:disabled) { border-color: var(--mint); transform: translateX(4px); }
   .opt:disabled { cursor: default; }
+  .opt.sel { border-color: var(--mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 45%, transparent); }
   .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 16%, var(--well)); }
   .opt.wrong { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 12%, var(--well)); }
   .opt .badge { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
@@ -699,7 +700,7 @@
       P.innerHTML = `${headHTML(r)}
         <h2>${esc(r.q)}</h2><p>${reveal ? "" : "Pick one. The card flips to show the answer."}</p>
         <div class="opts">${r.options.map((o, i) => {
-          const cls = reveal ? (i === r.correct ? "right" : i === r.choice ? "wrong" : "") : "";
+          const cls = reveal ? (i === r.correct ? "right" : i === r.choice ? "wrong" : "") : (r.sel === i ? "sel" : "");
           const badge = reveal ? (i === r.correct ? "Right answer" : i === r.choice ? "Your pick" : "") : "";
           return `<button class="opt ${cls}" data-i="${i}" ${reveal ? "disabled" : ""}><span>${esc(o)}</span><span class="badge">${badge}</span></button>`;
         }).join("")}</div>
@@ -904,6 +905,57 @@
     if (ev.key === "ArrowLeft" && state.ob > 0) { ev.preventDefault(); obGo(state.ob - 1); }
   });
 
+  /* ---------- knob control ----------
+     The knob (Arduino Micro + KY-040) types three keys:
+     Right arrow = turn clockwise, Left arrow = turn counter-clockwise, Enter = press.
+     Here every screen of the game answers to just those three keys, so the whole
+     game can be played with the knob alone, no mouse. */
+  function onKnobKey(ev) {
+    const k = ev.key, d = k === "ArrowRight" ? 1 : k === "ArrowLeft" ? -1 : 0, enter = k === "Enter";
+    if (!d && !enter) return;
+    if (ev.target.closest("input, textarea")) return;
+    ev.preventDefault();                       // stop Enter from also clicking a focused button
+    if (state.ob >= 0) {                       // intro steps
+      if (enter) document.getElementById("ob-next").click();
+      return;                                  // arrows are already handled by the intro
+    }
+    if (state.tab === "explore") {
+      if (d) { state.hour = (state.hour + d + 24) % 24; render(); }
+      else { state.tab = "play"; render(); }
+      return;
+    }
+    const g = state.game, r = cur();
+    if (g.phase === "intro") { if (enter) act("g-start"); return; }
+    if (g.phase === "done") { if (enter) act("g-again"); return; }
+    if (r.phase === "reveal") { if (enter) act("g-next"); return; }
+    if (r.type === "hour") {
+      if (d) pickHour(r.guess === null ? (d > 0 ? 0 : 23) : (r.guess + d + 24) % 24);
+      else act("g-lock");
+    } else if (r.type === "wave") {
+      if (d) {
+        const step = r.max / 40, gNow = r.guess === null ? r.max / 2 : r.guess;
+        r.guess = Math.max(0, Math.min(r.max, Math.round((gNow + d * step) * 10) / 10));
+        render();
+      } else act("g-lock");
+    } else if (r.type === "card") {
+      if (d) { r.sel = r.sel === undefined ? (d > 0 ? 0 : 1) : (r.sel + d + 2) % 2; render(); }
+      else if (r.sel !== undefined) act("", { id: "", classList: { contains: c => c === "opt" }, dataset: { i: String(r.sel) } });
+    }
+  }
+  document.addEventListener("keydown", ev => { if (!ev.defaultPrevented) onKnobKey(ev); });
+
+  /* After 2 minutes with no input, go back to the first intro step for the next visitor. */
+  let idleTimer = null;
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (state.ob === 0) return;
+      state.game = newGame(); state.tab = "play"; obGo(0); window.scrollTo(0, 0);
+    }, 120000);
+  }
+  ["keydown", "pointerdown"].forEach(t => document.addEventListener(t, resetIdle));
+  resetIdle();
+
   /* ---------- render ---------- */
   function render() {
     const onb = state.ob >= 0;
@@ -1066,5 +1118,7 @@
   window.__gth = { state, newGame, render, obGo };
 })();
 </script>
+</body>
+</html>
 </body>
 </html>
