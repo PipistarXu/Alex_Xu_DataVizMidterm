@@ -715,7 +715,7 @@
     const last = g.i === SEQUENCE.length - 1;
     if (r.phase === "reveal") { A.innerHTML = `<button class="btn" id="g-next">${last ? "See final score" : "Next round"}</button>`; return; }
     if (r.type === "hour") A.innerHTML = `<button class="btn" id="g-lock" ${r.guess === null ? "disabled" : ""}>${r.guess === null ? "Pick an hour first" : "Lock in " + fmtHour(r.guess)}</button>
-      <button class="btn ghost" id="g-hint" ${r.hint ? "disabled" : ""}>Hint (−1)</button>`;
+      <button class="btn ghost" id="g-hint" ${r.hint ? "disabled" : ""}>Hint: hold the knob (−1)</button>`;
     else if (r.type === "wave") A.innerHTML = `<button class="btn" id="g-lock" ${r.guess === null ? "disabled" : ""}>${r.guess === null ? "Move the needle first" : "Lock in " + r.fmt(r.guess)}</button>`;
     else { A.innerHTML = ""; A.hidden = true; }
   }
@@ -912,7 +912,8 @@
      game can be played with the knob alone, no mouse. */
   function onKnobKey(ev) {
     const k = ev.key, d = k === "ArrowRight" ? 1 : k === "ArrowLeft" ? -1 : 0, enter = k === "Enter";
-    if (!d && !enter) return;
+    const hint = k === "h" || k === "H";      // long press on the knob
+    if (!d && !enter && !hint) return;
     if (ev.target.closest("input, textarea")) return;
     ev.preventDefault();                       // stop Enter from also clicking a focused button
     if (state.ob >= 0) {                       // intro steps
@@ -928,6 +929,7 @@
     if (g.phase === "intro") { if (enter) act("g-start"); return; }
     if (g.phase === "done") { if (enter) act("g-again"); return; }
     if (r.phase === "reveal") { if (enter) act("g-next"); return; }
+    if (hint) { if (r.type === "hour" && !r.hint) act("g-hint"); return; }
     if (r.type === "hour") {
       if (d) pickHour(r.guess === null ? (d > 0 ? 0 : 23) : (r.guess + d + 24) % 24);
       else act("g-lock");
@@ -1118,7 +1120,5 @@
   window.__gth = { state, newGame, render, obGo };
 })();
 </script>
-</body>
-</html>
 </body>
 </html>
