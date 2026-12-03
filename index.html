@@ -656,12 +656,12 @@
   function renderPlay() {
     const g = state.game;
     if (g.phase === "intro") {
-      P.innerHTML = `<h2>Six rounds. Three ways to read the city's clock.</h2>
-        <p>Every question comes from 3.65 million 311 requests made in 2025. The rounds take turns:</p>
+      P.innerHTML = `<h2>Six rounds, three kinds of questions.</h2>
+        <p>Every question comes from the 3.65 million requests New Yorkers made to 311 in 2025. The rounds switch between:</p>
         <ul class="modes">
-          <li class="k-hour"><span class="mk">${ICON.hour}</span><div><b>Guess the hour</b><p>See what people reported in one secret hour. Pick that hour on the dial. <span class="worth">Up to 4 points.</span></p></div></li>
-          <li class="k-wave"><span class="mk">${ICON.wave}</span><div><b>Wavelength</b><p>Swing the needle to estimate a number, like how much of 3 AM is noise. <span class="worth">Bullseye: 4 points.</span></p></div></li>
-          <li class="k-card"><span class="mk">${ICON.card}</span><div><b>Flashcard</b><p>Two choices, one card. Pick one and the card flips. <span class="worth">2 points.</span></p></div></li>
+          <li class="k-hour"><span class="mk">${ICON.hour}</span><div><b>Guess the hour</b><p>You see what people reported in one hidden hour. Find that hour on the dial. <span class="worth">Up to 4 points.</span></p></div></li>
+          <li class="k-wave"><span class="mk">${ICON.wave}</span><div><b>Wavelength</b><p>Move the needle to guess a number, like how much of 3 AM is noise. <span class="worth">Bullseye: 4 points.</span></p></div></li>
+          <li class="k-card"><span class="mk">${ICON.card}</span><div><b>Flashcard</b><p>Pick one of two answers, and the card flips over. <span class="worth">2 points.</span></p></div></li>
         </ul>
         <div class="btnrow"><button class="btn" id="g-start">Start the game</button></div>`;
       return;
@@ -773,29 +773,29 @@
     time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
   };
   const STEPS = [
-    { sky: 3, kick: "Undercurrents · NYC 311 data",
-      title: "It's 3 AM. Someone in New York is still awake, and calling 311.",
-      copy: "311 is the city's line for problems that aren't emergencies: no heat, a blocked driveway, a party next door. In 2025 New Yorkers made <b>3.65 million</b> requests. Each one is a moment when somebody picked up the phone or opened the app.",
+    { sky: 3, kick: "NYC 311 · 2025",
+      title: "It's 3 AM, and someone in New York is calling 311.",
+      copy: "311 is the city's number for problems that aren't emergencies, like no heat, a blocked driveway, or a loud party next door. In 2025, New Yorkers made <b>3.65 million</b> requests. Each one is a person who picked up the phone or opened the app.",
       draw: drawObVolume },
-    { sky: 3, kick: "What the night sounds like",
-      title: "At this hour, almost half the requests are about noise.",
-      copy: `Between 3 and 4 AM, <b>${pct(share(C("noise"), 3))}</b> of everything reported is noise: music, parties, car alarms. Blocked driveways come next.`,
+    { sky: 3, kick: "The middle of the night",
+      title: "At 3 AM, almost half the calls are about noise.",
+      copy: `Between 3 and 4 AM, <b>${pct(share(C("noise"), 3))}</b> of all requests are about noise: music, parties, car alarms. Blocked driveways come second.`,
       draw: () => drawObMix([3]) },
     { sky: 10, kick: "Seven hours later",
-      title: "By 10 AM, the city sounds completely different.",
-      copy: `About <b>${(TOTAL[10] / TOTAL[3]).toFixed(1)} times</b> as many requests come in, and noise falls to <b>${pct(share(C("noise"), 10))}</b>. Now the line fills with parking, broken apartments, trash and streets.`,
+      title: "By 10 AM, the city sounds very different.",
+      copy: `About <b>${(TOTAL[10] / TOTAL[3]).toFixed(1)} times</b> as many requests come in, and noise drops to <b>${pct(share(C("noise"), 10))}</b>. Now people call about parking, apartment repairs, trash and streets.`,
       draw: () => drawObMix([3, 10]) },
-    { sky: 6, kick: "The clues",
-      title: "Every kind of problem has its own hour.",
-      copy: "Heat complaints peak before dawn. Parking peaks at 6 AM. Trash peaks at 8 AM. These rhythms are the clues you'll use in the game.",
+    { sky: 6, kick: "Your clues",
+      title: "Each problem has its own busy hour.",
+      copy: "Heat complaints rise before sunrise. Parking complaints rise at 6 AM. Trash peaks at 8 AM. You'll use patterns like these to guess the time.",
       draw: drawObPeaks },
-    { sky: 21, kick: "The undercurrent",
-      title: "What this clock can't hear.",
-      copy: "This data shows who reports, not everything that goes wrong. Keep these gaps in mind while you play.",
+    { sky: 21, kick: "What the data misses",
+      title: "This clock doesn't hear everything.",
+      copy: "311 only shows who called, not everything that went wrong. Keep that in mind as you play.",
       draw: drawObGaps },
     { sky: null, kick: "Your turn",
-      title: "Can you read the hour?",
-      copy: "Six quick rounds. Each round gives you a clue from the data, and you make a guess. Rounds take turns between three kinds:",
+      title: "Can you guess the hour?",
+      copy: "There are six short rounds. Each one gives you a clue from the data, and you make a guess. The rounds switch between three kinds:",
       draw: drawObModes }
   ];
   const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -855,15 +855,15 @@
   }
   function drawObGaps() {
     OBV.innerHTML = `<ul class="gaps">
-      <li><span class="gi">${GAPICON.trust}</span><div><b>Quiet doesn't mean fine</b><p>Neighborhoods that trust the city less report less, so their problems look smaller here.</p></div></li>
-      <li><span class="gi">${GAPICON.others}</span><div><b>Some people only appear through others</b><p>Unhoused New Yorkers show up when someone else files a request about them. We keep those requests as citywide totals only.</p></div></li>
-      <li><span class="gi">${GAPICON.time}</span><div><b>The clock shows when people call</b><p>A request's time is when it was filed, not when the problem started.</p></div></li></ul>`;
+      <li><span class="gi">${GAPICON.trust}</span><div><b>Quiet doesn't always mean fine</b><p>Some neighborhoods trust the city less, so they call less. Their problems can look smaller than they are.</p></div></li>
+      <li><span class="gi">${GAPICON.others}</span><div><b>Some people only show up through others</b><p>Unhoused New Yorkers appear when someone else calls about them. Here, those calls are shown only as citywide totals.</p></div></li>
+      <li><span class="gi">${GAPICON.time}</span><div><b>The time is when someone called</b><p>It's when the request was made, not when the problem started.</p></div></li></ul>`;
   }
   function drawObModes() {
     OBV.innerHTML = `<ul class="modes">
-      <li class="k-hour"><span class="mk">${ICON.hour}</span><div><b>Guess the hour</b><p>See what people reported in one secret hour. Tap that hour on the dial. <span class="worth">Up to 4 points.</span></p></div></li>
-      <li class="k-wave"><span class="mk">${ICON.wave}</span><div><b>Wavelength</b><p>Swing a needle to estimate a number. <span class="worth">Bullseye: 4 points.</span></p></div></li>
-      <li class="k-card"><span class="mk">${ICON.card}</span><div><b>Flashcard</b><p>Pick one of two answers and the card flips. <span class="worth">2 points.</span></p></div></li></ul>`;
+      <li class="k-hour"><span class="mk">${ICON.hour}</span><div><b>Guess the hour</b><p>You see what people reported in one hidden hour. Find that hour on the dial. <span class="worth">Up to 4 points.</span></p></div></li>
+      <li class="k-wave"><span class="mk">${ICON.wave}</span><div><b>Wavelength</b><p>Move the needle to guess a number. <span class="worth">Bullseye: 4 points.</span></p></div></li>
+      <li class="k-card"><span class="mk">${ICON.card}</span><div><b>Flashcard</b><p>Pick one of two answers, and the card flips over. <span class="worth">2 points.</span></p></div></li></ul>`;
   }
   let obDrawn = -1, obResize = null;
   window.addEventListener("resize", () => { clearTimeout(obResize); obResize = setTimeout(() => { if (state.ob >= 0) { obDrawn = -1; render(); } }, 200); });
